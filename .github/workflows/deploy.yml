@@ -5,6 +5,10 @@ on:
     branches:
       - master
 
+permissions:
+  id-token: write   # lets the job request a short-lived AWS token via OIDC
+  contents: read
+
 jobs:
   deploy:
     runs-on: ubuntu-latest
@@ -27,9 +31,8 @@ jobs:
       - name: Configure AWS credentials
         uses: aws-actions/configure-aws-credentials@v4
         with:
-          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
-          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
-          aws-region: ${{ secrets.AWS_REGION }}
+          role-to-assume: arn:aws:iam::887150487951:role/GitHubDeploy-gamenight
+          aws-region: us-east-2
 
       - name: Deploy to S3
         run: |
