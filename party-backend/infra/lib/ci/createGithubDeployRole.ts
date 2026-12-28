@@ -21,9 +21,12 @@ export function createGithubDeployRole(scope: Construct): iam.Role {
     description: "Assumed by GitHub Actions on master to run `cdk deploy` for the party backend. No long-lived AWS keys.",
   });
 
-  // AdministratorAccess is this account's deliberate convention for personal projects: the trust
-  // policy above (one repo, master branch only) is the security boundary, not IAM minimization.
-  role.addManagedPolicy(iam.ManagedPolicy.fromAwsManagedPolicyName("AdministratorAccess"));
+  // The workflow only runs `cdk deploy`, so the role may only hand off to the CDK bootstrap roles.
+  // The CDK exec role is still admin: this narrows direct access, the trust policy above is the boundary.
+  role.addToPolicy(new iam.PolicyStatement({
+    actions: ["sts:AssumeRole"],
+    resources: [`arn:aws:iam::${cdk.Stack.of(scope).account}:role/cdk-hnb659fds-*`],
+  }));
 
   new cdk.CfnOutput(scope, "GithubDeployRoleArn", { value: role.roleArn });
   return role;
